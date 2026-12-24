@@ -13,3 +13,6 @@
 5. فایل `app-debug.apk` را روی گوشی نصب کن (اندروید ۱۰ یا بالاتر).
 
 هر build با کلید امضای جدید ساخته می‌شود؛ پیش از نصب نسخه جدید، نسخه قبلی را حذف کن.
+
+## منبع جدول‌های رنگ
+https://github.com/nathandarma/umbra-film-looks (بر پایه RawTherapee Film Simulation Collection)، مجوز CC BY-SA 4.0. هنگام build دانلود می‌شوند.
