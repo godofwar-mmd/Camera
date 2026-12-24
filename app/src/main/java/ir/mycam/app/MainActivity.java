@@ -16,7 +16,10 @@ import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Toast;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -40,6 +43,24 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Saver(), "Android");
+        web.setWebViewClient(new WebViewClient() {
+            // serves the colour tables packed in assets/luts to the page
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                String path = request.getUrl().getPath();
+                if (!"app.local".equals(request.getUrl().getHost()) || path == null || !(path.startsWith("/luts/") || path.startsWith("/ai/"))) return null;
+                try {
+                    String mime = path.endsWith(".png") ? "image/png"
+                            : path.endsWith(".js") || path.endsWith(".mjs") ? "text/javascript"
+                            : path.endsWith(".wasm") ? "application/wasm" : "application/octet-stream";
+                    WebResourceResponse response = new WebResourceResponse(mime, null, getAssets().open(path.substring(1)));
+                    response.setResponseHeaders(java.util.Collections.singletonMap("Access-Control-Allow-Origin", "*"));
+                    return response;
+                } catch (IOException e) {
+                    return null;
+                }
+            }
+        });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(PermissionRequest request) {
