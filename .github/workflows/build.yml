@@ -14,6 +14,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Download film colour tables (CC BY-SA 4.0)
+        run: |
+          git clone --depth 1 https://github.com/nathandarma/umbra-film-looks /tmp/looks
+          mkdir -p app/src/main/assets/luts
+          find /tmp/looks -name 'look-*.png' -path '*tables*' -exec cp {} app/src/main/assets/luts/ \;
+          cp /tmp/looks/LICENSE app/src/main/assets/luts/
+          test "$(ls app/src/main/assets/luts/*.png | wc -l)" -ge 40
+      - name: Download on-device AI (MediaPipe)
+        run: |
+          mkdir -p /tmp/mp app/src/main/assets/ai
+          cd /tmp/mp && npm pack @mediapipe/tasks-vision@0.10.35 && tar -xzf *.tgz && cd -
+          cp /tmp/mp/package/vision_bundle.mjs app/src/main/assets/ai/
+          cp -r /tmp/mp/package/wasm app/src/main/assets/ai/
+          curl -fL -o app/src/main/assets/ai/selfie.tflite https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Square/resolve/main/selfie_segmenter.tflite
+          curl -fL -o app/src/main/assets/ai/face.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
       - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
